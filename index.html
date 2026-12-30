@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#140405" />
+  <title>zhuymeo — Tống Gia Huy</title>
+  <meta name="description" content="Trang giới thiệu cá nhân của Tống Gia Huy (zhuymeo) — Đùa cái gì vậy." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-void: #090203;
+      --bg-crimson: #220508;
+      --magma-core: #fff2cc;
+      --magma-gold: #ff9d2e;
+      --magma-orange: #ff4a12;
+      --magma-red: #d91c14;
+
+      --glass-bg: rgba(24, 8, 10, 0.42);
+      --glass-bg-strong: rgba(20, 6, 8, 0.56);
+      --glass-bg-hover: rgba(46, 14, 15, 0.58);
+      --glass-border: rgba(255, 142, 92, 0.22);
+      --glass-border-hover: rgba(255, 174, 120, 0.46);
+      --glass-highlight: rgba(255, 224, 200, 0.16);
+      --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 232, 214, 0.16);
+
+      --text-primary: #fff7f2;
+      --text-secondary: rgba(255, 226, 212, 0.82);
+      --text-muted: rgba(255, 198, 176, 0.62);
+
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    /* ========================================
+       BACKGROUND LAYER (theme.png + atmospheric lighting)
+       ======================================== */
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 25%, #3d090b 0%, #140305 58%, #070102 100%);
+    }
+
+    .bg-image {
+      position: absolute;
+      inset: -28px;
+      background-image: url("theme.png");
+      background-size: cover;
+      background-position: center 22%;
+      filter: blur(18px) saturate(1.18) brightness(0.46) contrast(1.08);
+      transform: scale(1.08);
+      opacity: 0.92;
+      transition: filter 0.35s ease, opacity 0.35s ease;
+    }
+
+    .bg-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 0%, rgba(255, 76, 20, 0.20) 0%, rgba(160, 20, 14, 0.08) 45%, transparent 72%),
+        radial-gradient(ellipse 70% 50% at 15% 88%, rgba(255, 62, 16, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 50% at 88% 82%, rgba(217, 28, 20, 0.16) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(12, 3, 4, 0.42) 0%, rgba(10, 2, 3, 0.62) 55%, rgba(8, 2, 3, 0.84) 100%);
+    }
+
+    .bg-vignette {
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.72);
+    }
+
+    /* ========================================
+       MOLTEN LAVA CANVAS
+       ======================================== */
+    #lava-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Soft ambient lava horizon glow at bottom (static, very cheap) */
+    .lava-horizon {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 140px;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        0deg,
+        rgba(255, 64, 14, 0.14) 0%,
+        rgba(217, 28, 20, 0.05) 45%,
+        transparent 100%
+      );
+    }
+
+    /* ========================================
+       TOP UTILITY BAR (Music + Lite Toggle)
+       ======================================== */
+    .top-bar {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(100% - 28px), 640px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    /* Shared Ultra-Light Liquid Glass Surface */
+    .glass-btn,
+    .glass-pill {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        linear-gradient(180deg, rgba(255, 210, 185, 0.10) 0%, rgba(255, 120, 68, 0.03) 38%, rgba(24, 6, 8, 0.38) 100%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 232, 214, 0.22),
+        inset 0 -1px 0 rgba(255, 92, 36, 0.10);
+      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(14px) saturate(145%);
+      color: var(--text-primary);
+      transition:
+        transform 0.28s var(--ease-out),
+        border-color 0.28s var(--ease-out),
+        background-color 0.28s var(--ease-out),
+        box-shadow 0.28s var(--ease-out);
+    }
+
+    .glass-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        115deg,
+        transparent 18%,
+        rgba(255, 230, 210, 0.16) 46%,
+        rgba(255, 140, 72, 0.08) 54%,
+        transparent 76%
+      );
+      transform: translateX(-115%);
+      transition: transform 0.6s var(--ease-out);
+      pointer-events: none;
+    }
+
+    .glass-btn:hover::before,
+    .glass-btn:focus-visible::before {
+      transform: translateX(115%);
+    }
+
+    .glass-btn:hover,
+    .glass-btn:focus-visible {
+      border-color: var(--glass-border-hover);
+      box-shadow:
+        0 12px 34px rgba(0, 0, 0, 0.44),
+        0 0 22px rgba(255, 74, 18, 0.18),
+        inset 0 1px 0 rgba(255, 240, 228, 0.30);
+      outline: none;
+    }
+
+    .glass-btn:active {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    /* Music Pill */
+    .music-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      max-width: calc(100% - 92px);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(255, 150, 100, 0.18);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition:
+        background 0.22s var(--ease-out),
+        border-color 0.22s var(--ease-out),
+        transform 0.2s var(--ease-out),
+        box-shadow 0.22s var(--ease-out);
+    }
+
+    .icon-btn:hover,
+    .icon-btn:focus-visible {
+      background: rgba(255, 92, 34, 0.22);
+      border-color: rgba(255, 174, 120, 0.45);
+      box-shadow: 0 0 14px rgba(255, 78, 22, 0.25);
+      outline: none;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
+    .icon-btn.is-playing {
+      background: linear-gradient(135deg, rgba(255, 96, 30, 0.34), rgba(217, 28, 20, 0.28));
+      border-color: rgba(255, 170, 110, 0.5);
+    }
+
+    .music-meta {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 8px 0 4px;
+      min-width: 68px;
+      gap: 3px;
+    }
+
+    .music-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .music-progress {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 210, 190, 0.14);
+      overflow: hidden;
+    }
+
+    .music-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--magma-red), var(--magma-orange), var(--magma-gold));
+      transition: width 0.25s linear;
+    }
+
+    .switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 150, 100, 0.18);
+      background: rgba(255, 255, 255, 0.055);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition:
+        background 0.22s var(--ease-out),
+        border-color 0.22s var(--ease-out),
+        color 0.22s var(--ease-out),
+        transform 0.2s var(--ease-out);
+    }
+
+    .switch-btn:hover,
+    .switch-btn:focus-visible {
+      background: rgba(255, 92, 34, 0.20);
+      border-color: rgba(255, 174, 120, 0.44);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .switch-btn:active {
+      transform: scale(0.95);
+    }
+
+    .switch-btn svg {
+      width: 13px;
+      height: 13px;
+      transition: transform 0.35s var(--ease-out);
+    }
+
+    .switch-btn.is-spinning svg {
+      transform: rotate(180deg);
+    }
+
+    /* Lite Mode Toggle */
+    .lite-toggle {
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lite-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 200, 180, 0.32);
+      border: 1px solid rgba(255, 210, 190, 0.4);
+      transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .lite-toggle[aria-pressed="true"] {
+      border-color: rgba(255, 166, 92, 0.56);
+      background: linear-gradient(180deg, rgba(255, 120, 48, 0.24) 0%, rgba(36, 10, 10, 0.55) 100%);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.36),
+        0 0 16px rgba(255, 106, 30, 0.22),
+        inset 0 1px 0 rgba(255, 232, 200, 0.30);
+    }
+
+    .lite-toggle[aria-pressed="true"] .lite-dot {
+      background: var(--magma-gold);
+      border-color: var(--magma-core);
+      box-shadow: 0 0 8px rgba(255, 157, 46, 0.85);
+    }
+
+    /* Subtle floating feedback toast */
+    .toast {
+      position: fixed;
+      top: calc(max(14px, env(safe-area-inset-top)) + 54px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 35;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: rgba(24, 8, 9, 0.78);
+      border: 1px solid rgba(255, 150, 96, 0.3);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease, transform 0.24s var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ========================================
+       MAIN PAGE CONTAINER
+       ======================================== */
+    .page-shell {
+      position: relative;
+      z-index: 10;
+      width: min(calc(100% - 28px), 540px);
+      margin: 0 auto;
+      padding: 96px 0 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    /* ========================================
+       PROFILE HEADER (Avatar + Names + Bio)
+       ======================================== */
+    .profile-hero {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    /* Static Volcanic Avatar Decor (NO animation on avatar decor) */
+    .avatar-decor-wrap {
+      position: relative;
+      width: 174px;
+      height: 174px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .avatar-frame-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      /* Intentionally static — no animation */
+    }
+
+    .avatar-circle {
+      width: 126px;
+      height: 126px;
+      border-radius: 50%;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      background: #1a0607;
+      border: 2px solid rgba(255, 162, 102, 0.52);
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.62),
+        inset 0 0 0 1px rgba(255, 240, 218, 0.20);
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center 18%;
+    }
+
+    .identity-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .display-name {
+      font-family: "Space Grotesk", "Be Vietnam Pro", sans-serif;
+      font-size: clamp(1.75rem, 5.2vw, 2.3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #fffaf6 0%, #ffd5be 64%, #ff9d6a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 4px 26px rgba(255, 72, 20, 0.20);
+    }
+
+    .full-name {
+      font-size: 0.98rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .bio-chip {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.94rem;
+      font-weight: 400;
+      color: var(--text-primary);
+      background: rgba(34, 10, 12, 0.42);
+      border: 1px solid rgba(255, 138, 86, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: inset 0 1px 0 rgba(255, 224, 200, 0.14);
+    }
+
+    .bio-chip::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--magma-core), var(--magma-orange));
+      box-shadow: 0 0 8px rgba(255, 92, 28, 0.8);
+      flex-shrink: 0;
+    }
+
+    /* ========================================
+       SECTION BLOCKS
+       ======================================== */
+    .section-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::before,
+    .section-label::after {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 144, 88, 0.42));
+    }
+
+    .section-label::after {
+      background: linear-gradient(90deg, rgba(255, 144, 88, 0.42), transparent);
+    }
+
+    /* Social Buttons */
+    .social-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .social-card {
+      text-decoration: none;
+      border-radius: var(--radius-lg);
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-primary);
+    }
+
+    .social-card:hover,
+    .social-card:focus-visible {
+      transform: translateY(-2px);
+    }
+
+    .social-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 92, 34, 0.08));
+      border: 1px solid rgba(255, 180, 138, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 228, 0.20);
+      transition: transform 0.28s var(--ease-out), border-color 0.28s var(--ease-out), box-shadow 0.28s var(--ease-out);
+    }
+
+    .social-card:hover .social-icon {
+      transform: scale(1.06);
+      border-color: rgba(255, 184, 132, 0.48);
+      box-shadow: 0 0 18px rgba(255, 78, 22, 0.28);
+    }
+
+    .social-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .social-card--tiktok:hover .social-icon {
+      background: linear-gradient(145deg, rgba(255, 68, 92, 0.22), rgba(40, 225, 215, 0.16));
+    }
+
+    .social-card--facebook:hover .social-icon {
+      background: linear-gradient(145deg, rgba(44, 132, 255, 0.26), rgba(255, 92, 34, 0.12));
+    }
+
+    .social-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+      text-align: left;
+    }
+
+    .social-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .social-handle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .social-arrow {
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: transform 0.25s var(--ease-out), color 0.25s ease;
+    }
+
+    .social-card:hover .social-arrow {
+      transform: translate(2px, -2px);
+      color: var(--magma-gold);
+    }
+
+    /* SoundCloud Playlist Panel */
+    .playlist-card {
+      width: 100%;
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      background:
+        linear-gradient(180deg, rgba(255, 200, 175, 0.08) 0%, rgba(22, 6, 8, 0.48) 100%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+    }
+
+    .playlist-frame-wrap {
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(12, 4, 5, 0.75);
+      border: 1px solid rgba(255, 132, 74, 0.16);
+    }
+
+    .playlist-frame-wrap iframe {
+      display: block;
+      width: 100%;
+      height: 450px;
+      border: 0;
+    }
+
+    .playlist-credit {
+      margin-top: 8px;
+      padding: 0 4px;
+      font-size: 10.5px;
+      color: rgba(255, 210, 192, 0.65);
+      line-break: anywhere;
+      word-break: normal;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-family: Interstate, Lucida Grande, Lucida Sans Unicode, Lucida Sans, Garuda, Verdana, Tahoma, sans-serif;
+      font-weight: 300;
+      text-align: center;
+    }
+
+    .playlist-credit a {
+      color: rgba(255, 210, 192, 0.82);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .playlist-credit a:hover {
+      color: var(--magma-gold);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: rgba(255, 200, 178, 0.48);
+      letter-spacing: 0.03em;
+    }
+
+    .footer-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--magma-orange);
+      opacity: 0.7;
+    }
+
+    /* Subtle entrance */
+    .reveal {
+      animation: fadeUp 0.65s var(--ease-out) both;
+    }
+
+    .reveal-2 { animation-delay: 0.08s; }
+    .reveal-3 { animation-delay: 0.16s; }
+    .reveal-4 { animation-delay: 0.24s; }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ========================================
+       LITE MODE (Low-spec devices, still beautiful)
+       ======================================== */
+    body.lite-mode .bg-image {
+      filter: blur(8px) brightness(0.42);
+      transform: scale(1.03);
+    }
+
+    body.lite-mode .glass-btn,
+    body.lite-mode .glass-pill,
+    body.lite-mode .bio-chip,
+    body.lite-mode .playlist-card,
+    body.lite-mode .toast {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(26, 8, 10, 0.80);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    }
+
+    body.lite-mode .glass-btn::before {
+      display: none;
+    }
+
+    body.lite-mode .glass-btn:hover,
+    body.lite-mode .social-card:hover {
+      transform: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.40);
+    }
+
+    body.lite-mode .social-card:hover .social-icon {
+      transform: none;
+      box-shadow: none;
+    }
+
+    body.lite-mode .reveal {
+      animation: none;
+    }
+
+    body.lite-mode .lava-horizon {
+      opacity: 0.65;
+    }
+
+    /* ========================================
+       RESPONSIVE
+       ======================================== */
+    @media (max-width: 520px) {
+      .page-shell {
+        padding: 86px 0 38px;
+        gap: 24px;
+      }
+
+      .social-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .avatar-decor-wrap {
+        width: 158px;
+        height: 158px;
+      }
+
+      .avatar-circle {
+        width: 114px;
+        height: 114px;
+      }
+
+      .music-meta {
+        min-width: 54px;
+        padding: 0 6px 0 2px;
+      }
+
+      .switch-label {
+        display: none;
+      }
+
+      .switch-btn {
+        width: 34px;
+        padding: 0;
+        justify-content: center;
+      }
+
+      .playlist-card {
+        padding: 10px;
+      }
+
+      .playlist-frame-wrap iframe {
+        height: 410px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        animation: none;
+      }
+      .glass-btn::before {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background theme.png blurred layer -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-image"></div>
+    <div class="bg-overlay"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- Molten lava falling rain + sparks + embers -->
+  <canvas id="lava-canvas" aria-hidden="true"></canvas>
+  <div class="lava-horizon" aria-hidden="true"></div>
+
+  <!-- Top Utility Bar -->
+  <header class="top-bar" aria-label="Điều khiển nhạc nền và chế độ Lite">
+    <!-- Background Music Control (NO track names displayed) -->
+    <div class="glass-pill music-pill" role="region" aria-label="Nhạc nền">
+      <button
+        type="button"
+        class="icon-btn"
+        id="music-toggle"
+        aria-label="Phát hoặc tạm dừng nhạc nền"
+        title="Phát / Tạm dừng"
+      >
+        <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.5v13l10.5-6.5L8 5.5Z" />
+        </svg>
+        <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none" aria-hidden="true">
+          <path d="M7 5h3.5v14H7V5Zm6.5 0H17v14h-3.5V5Z" />
+        </svg>
+      </button>
+
+      <div class="music-meta" aria-live="polite">
+        <span class="music-count" id="music-count">8 bài</span>
+        <div class="music-progress" aria-hidden="true">
+          <div class="music-progress-fill" id="music-progress-fill"></div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="switch-btn"
+        id="music-next"
+        aria-label="Đổi sang bài nhạc nền khác"
+        title="Đổi nhạc (không trùng cho tới khi hết danh sách)"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 3h5v5" />
+          <path d="M4 20 21 3" />
+          <path d="M21 16v5h-5" />
+          <path d="m15 15 6 6" />
+          <path d="M4 4l5 5" />
+        </svg>
+        <span class="switch-label">Đổi nhạc</span>
+      </button>
+    </div>
+
+    <!-- Lite Mode Toggle -->
+    <button
+      type="button"
+      class="glass-btn lite-toggle"
+      id="lite-toggle"
+      aria-pressed="false"
+      title="Chế độ Lite giảm hiệu ứng cho máy yếu"
+    >
+      <span class="lite-dot" aria-hidden="true"></span>
+      <span>Lite</span>
+    </button>
+  </header>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Main Content -->
+  <main class="page-shell">
+    <!-- Profile Section -->
+    <section class="profile-hero reveal" aria-label="Thông tin cá nhân">
+      <div class="avatar-decor-wrap">
+        <!-- Static Volcanic Molten Lava Decor Ring (NO animation) -->
+        <svg
+          class="avatar-frame-svg"
+          viewBox="0 0 200 200"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="magmaRingGrad" x1="28" y1="18" x2="174" y2="184" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffd58c" stop-opacity="0.92" />
+              <stop offset="32%" stop-color="#ff6b1a" stop-opacity="0.95" />
+              <stop offset="68%" stop-color="#d41e12" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#4f0909" stop-opacity="0.88" />
+            </linearGradient>
+            <linearGradient id="lavaDripGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff7d26" />
+              <stop offset="55%" stop-color="#e22312" />
+              <stop offset="100%" stop-color="#ffd48a" />
+            </linearGradient>
+            <radialGradient id="staticAura" cx="50%" cy="50%" r="50%">
+              <stop offset="68%" stop-color="#ff4810" stop-opacity="0.22" />
+              <stop offset="86%" stop-color="#ff2b08" stop-opacity="0.08" />
+              <stop offset="100%" stop-color="#ff2b08" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- Static soft aura -->
+          <circle cx="100" cy="100" r="96" fill="url(#staticAura)" />
+
+          <!-- Outer obsidian cracked rim -->
+          <circle cx="100" cy="100" r="82" stroke="rgba(255, 118, 52, 0.24)" stroke-width="1" stroke-dasharray="14 6 4 8" />
+
+          <!-- Main molten ring -->
+          <circle cx="100" cy="100" r="76" stroke="url(#magmaRingGrad)" stroke-width="3.2" />
+
+          <!-- Subtle inner warm rim -->
+          <circle cx="100" cy="100" r="72" stroke="rgba(255, 224, 178, 0.26)" stroke-width="0.9" />
+
+          <!-- Static magma drips hanging from top & bottom arcs -->
+          <path d="M58 34c-1 7 2 10 2 15a2.5 2.5 0 0 1-5 0c0-5 1.5-8 3-15Z" fill="url(#lavaDripGrad)" opacity="0.88" />
+          <path d="M142 32c1 8-2 11-2 17a2.8 2.8 0 0 0 5.6 0c0-6-1.6-9-3.6-17Z" fill="url(#lavaDripGrad)" opacity="0.82" />
+          <path d="M74 170c-.8 6 1.5 10 1.5 14a3.2 3.2 0 0 1-6.4 0c0-4 2.2-8 4.9-14Z" fill="url(#lavaDripGrad)" opacity="0.92" />
+          <path d="M100 174c-.6 8 1.2 12 1.2 17a3.6 3.6 0 0 1-7.2 0c0-5 2.5-9 6-17Z" fill="url(#lavaDripGrad)" opacity="0.96" />
+          <path d="M128 168c.6 5-1.2 9-1.2 12.5a2.6 2.6 0 0 0 5.2 0c0-3.5-1.7-7.5-4-12.5Z" fill="url(#lavaDripGrad)" opacity="0.85" />
+
+          <!-- Static molten obsidian shards on sides -->
+          <path d="M22 92 14 99l8 6 4-6-4-7Z" fill="#2b0809" stroke="#ff7a2e" stroke-width="1" opacity="0.9" />
+          <path d="M178 96 186 102l-8 7-4-6 4-7Z" fill="#2b0809" stroke="#ff7a2e" stroke-width="1" opacity="0.9" />
+
+          <!-- Static ember specks around the ring -->
+          <circle cx="34" cy="54" r="2.2" fill="#ff9e36" opacity="0.9" />
+          <circle cx="24" cy="70" r="1.4" fill="#ffe2a6" opacity="0.78" />
+          <circle cx="169" cy="49" r="2.4" fill="#ff6a1e" opacity="0.92" />
+          <circle cx="179" cy="64" r="1.5" fill="#ffd99a" opacity="0.82" />
+          <circle cx="32" cy="144" r="1.9" fill="#ff5416" opacity="0.84" />
+          <circle cx="168" cy="146" r="2.1" fill="#ffa33c" opacity="0.88" />
+          <circle cx="100" cy="16" r="2.2" fill="#ffd48a" opacity="0.86" />
+          <circle cx="88" cy="21" r="1.2" fill="#ff5c1c" opacity="0.75" />
+          <circle cx="114" cy="20" r="1.3" fill="#ff5c1c" opacity="0.72" />
+        </svg>
+
+        <div class="avatar-circle">
+          <img
+            src="avatar.png.png"
+            onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='avatar.png';}"
+            alt="Ảnh đại diện của Tống Gia Huy"
+          />
+        </div>
+      </div>
+
+      <div class="identity-group">
+        <h1 class="display-name">zhuymeo</h1>
+        <p class="full-name">Tống Gia Huy</p>
+        <p class="bio-chip">Đùa cái gì vậy</p>
+      </div>
+    </section>
+
+    <!-- Social Media Section -->
+    <section class="section-block reveal reveal-2" aria-label="Mạng xã hội">
+      <p class="section-label">My social media</p>
+
+      <div class="social-grid">
+        <a
+          class="glass-btn social-card social-card--tiktok"
+          href="https://www.tiktok.com/@huysigma2k18god"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="social-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64c.298-.002.595.042.88.13V9.4a6.33 6.33 0 0 0-1-.08A6.34 6.34 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.04-.1Z" />
+            </svg>
+          </span>
+          <span class="social-info">
+            <span class="social-title">TikTok</span>
+            <span class="social-handle">@huysigma2k18god</span>
+          </span>
+          <svg class="social-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7" />
+            <path d="M8 7h9v9" />
+          </svg>
+        </a>
+
+        <a
+          class="glass-btn social-card social-card--facebook"
+          href="https://www.facebook.com/tong.gia.huy.728281"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="social-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12Z" />
+            </svg>
+          </span>
+          <span class="social-info">
+            <span class="social-title">Facebook</span>
+            <span class="social-handle">Tống Gia Huy</span>
+          </span>
+          <svg class="social-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7" />
+            <path d="M8 7h9v9" />
+          </svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- SoundCloud Playlist Section -->
+    <section class="section-block reveal reveal-3" aria-label="Playlist SoundCloud">
+      <p class="section-label">My soundcloud playlist</p>
+
+      <div class="playlist-card">
+        <div class="playlist-frame-wrap">
+          <iframe
+            width="100%"
+            height="450"
+            scrolling="no"
+            frameborder="no"
+            allow="autoplay; encrypted-media"
+            loading="lazy"
+            title="My soundcloud playlist"
+            src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A2353148169&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
+          ></iframe>
+        </div>
+        <div class="playlist-credit">
+          <a href="https://soundcloud.com/gia-huy-t-ng-681409894" title="Gia Huy Tống" target="_blank" rel="noopener noreferrer">Gia Huy Tống</a>
+          ·
+          <a href="https://soundcloud.com/gia-huy-t-ng-681409894/sets/imh" title="imh" target="_blank" rel="noopener noreferrer">imh</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer reveal reveal-4">
+      <span>Tống Gia Huy</span>
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>Bio Profile</span>
+    </footer>
+  </main>
+
+  <audio id="bg-audio" preload="metadata"></audio>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ========================================
+         TOAST HELPER
+         ======================================== */
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+        }, 1900);
+      }
+
+      /* ========================================
+         LITE MODE TOGGLE
+         ======================================== */
+      const LITE_KEY = "huy_bio_lite_mode";
+      const liteToggle = document.getElementById("lite-toggle");
+      const prefersReducedMotion =
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let liteMode = false;
+      try {
+        const saved = localStorage.getItem(LITE_KEY);
+        liteMode = saved !== null ? saved === "1" : prefersReducedMotion;
+      } catch {
+        liteMode = prefersReducedMotion;
+      }
+
+      function applyLiteMode(enabled, announce = false) {
+        liteMode = enabled;
+        document.body.classList.toggle("lite-mode", enabled);
+        if (liteToggle) {
+          liteToggle.setAttribute("aria-pressed", enabled ? "true" : "false");
+        }
+        try {
+          localStorage.setItem(LITE_KEY, enabled ? "1" : "0");
+        } catch {
+          // ignore storage errors
+        }
+        if (typeof window.__onLavaModeChange === "function") {
+          window.__onLavaModeChange(enabled);
+        }
+        if (announce) {
+          showToast(enabled ? "Đã bật chế độ Lite (nhẹ máy)" : "Đã tắt Lite — đầy đủ hiệu ứng");
+        }
+      }
+
+      if (liteToggle) {
+        liteToggle.addEventListener("click", () => applyLiteMode(!liteMode, true));
+      }
+
+      /* ========================================
+         BACKGROUND MUSIC (NON-REPEATING SHUFFLE QUEUE)
+         Names are intentionally NEVER shown in UI
+         ======================================== */
+      const TRACKS = [
+        "nhacnen/12_dangrangto.mp3",
+        "nhacnen/ChoDoiCoDangSo_Hadiez.mp3",
+        "nhacnen/dedanhchoem_dangrangto.mp3",
+        "nhacnen/giacmotungrattho.mp3",
+        "nhacnen/MyEverything_TienTien.mp3",
+        "nhacnen/TimThayNhau_Sivan.mp3",
+        "nhacnen/xedaplofiver.mp3",
+        "nhacnen/xuongrong_dangrangto.mp3"
+      ];
+
+      const audio = document.getElementById("bg-audio");
+      const btnToggle = document.getElementById("music-toggle");
+      const btnNext = document.getElementById("music-next");
+      const iconPlay = document.getElementById("icon-play");
+      const iconPause = document.getElementById("icon-pause");
+      const countEl = document.getElementById("music-count");
+      const progressFill = document.getElementById("music-progress-fill");
+
+      let queue = [];
+      let queuePos = -1; // -1 before first track loads
+      let lastTrackIndex = -1;
+      let isPlaying = false;
+
+      function shuffleIndices(avoidFirst = -1) {
+        const arr = TRACKS.map((_, i) => i);
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        // Prevent immediately repeating the previous cycle's last track
+        if (arr.length > 1 && arr[0] === avoidFirst) {
+          const swapIdx = 1 + Math.floor(Math.random() * (arr.length - 1));
+          const tmp = arr[0];
+          arr[0] = arr[swapIdx];
+          arr[swapIdx] = tmp;
+        }
+        return arr;
+      }
+
+      function updateMusicUI() {
+        const total = TRACKS.length;
+        if (countEl) {
+          if (queuePos < 0) {
+            countEl.textContent = `${total} bài`;
+          } else {
+            countEl.textContent = `${queuePos + 1} / ${total}`;
+          }
+        }
+        if (iconPlay && iconPause && btnToggle) {
+          iconPlay.style.display = isPlaying ? "none" : "block";
+          iconPause.style.display = isPlaying ? "block" : "none";
+          btnToggle.classList.toggle("is-playing", isPlaying);
+        }
+      }
+
+      function loadTrackAtQueuePos(pos) {
+        const idx = queue[pos];
+        lastTrackIndex = idx;
+        queuePos = pos;
+        audio.src = TRACKS[idx];
+        audio.volume = 0.55;
+        if (progressFill) progressFill.style.width = "0%";
+        updateMusicUI();
+      }
+
+      function ensureQueueReady() {
+        if (queue.length === 0) {
+          queue = shuffleIndices(lastTrackIndex);
+        }
+      }
+
+      async function playCurrent() {
+        ensureQueueReady();
+        if (queuePos < 0) {
+          loadTrackAtQueuePos(0);
+        }
+        try {
+          await audio.play();
+          isPlaying = true;
+        } catch {
+          isPlaying = false;
+        }
+        updateMusicUI();
+      }
+
+      async function switchToNextTrack() {
+        ensureQueueReady();
+        let nextPos = queuePos + 1;
+        let cycled = false;
+        if (nextPos >= queue.length) {
+          queue = shuffleIndices(lastTrackIndex);
+          nextPos = 0;
+          cycled = true;
+        }
+        loadTrackAtQueuePos(nextPos);
+        if (btnNext) {
+          btnNext.classList.remove("is-spinning");
+          void btnNext.offsetWidth;
+          btnNext.classList.add("is-spinning");
+        }
+        try {
+          await audio.play();
+          isPlaying = true;
+          showToast(
+            cycled
+              ? `Vòng mới · Bài 1 / ${TRACKS.length}`
+              : `Bài ${nextPos + 1} / ${TRACKS.length}`
+          );
+        } catch {
+          isPlaying = false;
+          showToast(`Đã chọn bài ${nextPos + 1} / ${TRACKS.length}`);
+        }
+        updateMusicUI();
+      }
+
+      if (btnToggle) {
+        btnToggle.addEventListener("click", () => {
+          if (isPlaying) {
+            audio.pause();
+            isPlaying = false;
+            updateMusicUI();
+          } else {
+            playCurrent();
+          }
+        });
+      }
+
+      if (btnNext) {
+        btnNext.addEventListener("click", () => {
+          switchToNextTrack();
+        });
+      }
+
+      audio.addEventListener("timeupdate", () => {
+        if (!progressFill || !audio.duration || !Number.isFinite(audio.duration)) return;
+        const pct = Math.min(100, (audio.currentTime / audio.duration) * 100);
+        progressFill.style.width = `${pct.toFixed(1)}%`;
+      });
+
+      audio.addEventListener("ended", () => {
+        switchToNextTrack();
+      });
+
+      audio.addEventListener("pause", () => {
+        if (isPlaying && !audio.ended) {
+          isPlaying = false;
+          updateMusicUI();
+        }
+      });
+
+      audio.addEventListener("play", () => {
+        isPlaying = true;
+        updateMusicUI();
+      });
+
+      audio.addEventListener("error", () => {
+        if (isPlaying) {
+          showToast("Không tải được tệp nhạc này");
+        }
+        isPlaying = false;
+        updateMusicUI();
+      });
+
+      updateMusicUI();
+
+      /* ========================================
+         VOLCANIC MOLTEN LAVA RAIN ENGINE
+         Irregular molten drops + glowing magma trails + sparks + embers
+         Multi-layer depth, Lite mode cuts particles & disables glow blurs
+         ======================================== */
+      const canvas = document.getElementById("lava-canvas");
+      const ctx = canvas.getContext("2d", { alpha: true });
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let drops = [];
+      let sparks = [];
+      let embers = [];
+      let rafId = null;
+      let lastFrameTime = 0;
+
+      function rand(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function resizeCanvas() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = liteMode ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
+        canvas.width = Math.max(1, Math.floor(width * dpr));
+        canvas.height = Math.max(1, Math.floor(height * dpr));
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function createDrop(randomY = false) {
+        // Depth layer: 0.25 (far hazy) -> 1.0 (near bright molten drop)
+        const depth = Math.pow(Math.random(), 1.15) * 0.8 + 0.2;
+        const size = (liteMode ? rand(2.2, 4.8) : rand(2.4, 7.6)) * (0.55 + depth * 0.65);
+        const stretch = rand(1.18, 2.35);
+        const speedY = (28 + depth * 112) * rand(0.8, 1.25);
+        const driftX = rand(-12, 16) * (0.35 + depth * 0.65);
+        const wobbleFreq = rand(0.7, 2.2);
+        const wobbleAmp = rand(4, 18) * (0.4 + depth * 0.6);
+        const hasTrail = !liteMode && (depth > 0.42 || Math.random() < 0.38);
+        const trailLen = hasTrail ? size * rand(3.5, 9.5) * (0.6 + depth * 0.6) : 0;
+
+        // Subtle organic shape irregularity offsets
+        const blobLeft = rand(0.76, 1.24);
+        const blobRight = rand(0.76, 1.24);
+        const tailSkew = rand(-0.35, 0.35);
+
+        return {
+          x: rand(-20, width + 20),
+          y: randomY ? rand(-40, height + 20) : rand(-140, -16),
+          depth,
+          size,
+          stretch,
+          speedY,
+          driftX,
+          wobbleFreq,
+          wobbleAmp,
+          phase: rand(0, Math.PI * 2),
+          hasTrail,
+          trailLen,
+          blobLeft,
+          blobRight,
+          tailSkew,
+          heat: rand(0.65, 1.0),
+          opacity: (0.28 + depth * 0.66) * rand(0.82, 1.0)
+        };
+      }
+
+      function createEmber(randomY = false) {
+        const size = rand(1.0, 2.4);
+        return {
+          x: rand(0, width),
+          y: randomY ? rand(0, height) : rand(height * 0.15, height + 30),
+          vx: rand(-10, 14),
+          vy: rand(-24, -8) * rand(0.7, 1.3),
+          size,
+          life: rand(0, 1),
+          speed: rand(0.18, 0.42),
+          phase: rand(0, Math.PI * 2),
+          alpha: rand(0.28, 0.78)
+        };
+      }
+
+      function spawnSpark(x, y, strength = 1) {
+        if (liteMode) return;
+        const maxSparks = 28;
+        if (sparks.length >= maxSparks) return;
+        const angle = rand(-Math.PI * 0.9, Math.PI * 0.1);
+        const speed = rand(20, 72) * strength;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed * rand(0.5, 1.0),
+          vy: Math.sin(angle) * speed - rand(8, 26),
+          size: rand(1.0, 2.2),
+          life: 1.0,
+          decay: rand(1.2, 2.4)
+        });
+      }
+
+      function populateParticles() {
+        const areaFactor = Math.min(1.35, Math.max(0.72, (width * height) / (1280 * 720)));
+        const dropCount = liteMode
+          ? Math.round(16 * areaFactor)
+          : Math.round(48 * areaFactor);
+        const emberCount = liteMode
+          ? Math.round(6 * areaFactor)
+          : Math.round(24 * areaFactor);
+
+        drops = [];
+        for (let i = 0; i < dropCount; i++) {
+          drops.push(createDrop(true));
+        }
+        // Sort far-to-near for natural depth
+        drops.sort((a, b) => a.depth - b.depth);
+
+        embers = [];
+        for (let i = 0; i < emberCount; i++) {
+          embers.push(createEmber(true));
+        }
+
+        sparks = [];
+      }
+
+      function drawLavaDrop(d, t) {
+        const wobbleX = Math.sin(t * d.wobbleFreq + d.phase) * d.wobbleAmp * 0.08;
+        const angle = Math.atan2(d.driftX + wobbleX, d.speedY) * -0.55;
+
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.rotate(angle);
+        ctx.globalAlpha = d.opacity;
+
+        // Luminous short magma trail
+        if (d.hasTrail && d.trailLen > 2) {
+          const trailGrad = ctx.createLinearGradient(0, -d.trailLen, 0, d.size * 0.4);
+          trailGrad.addColorStop(0, "rgba(255, 42, 0, 0)");
+          trailGrad.addColorStop(0.55, `rgba(255, 78, 18, ${(0.28 * d.heat).toFixed(3)})`);
+          trailGrad.addColorStop(1, `rgba(255, 168, 56, ${(0.68 * d.heat).toFixed(3)})`);
+
+          ctx.beginPath();
+          ctx.moveTo(-d.size * 0.46, 0);
+          ctx.quadraticCurveTo(
+            d.tailSkew * d.size,
+            -d.trailLen * 0.62,
+            d.tailSkew * d.size * 1.4,
+            -d.trailLen
+          );
+          ctx.quadraticCurveTo(
+            d.tailSkew * d.size * 0.5 + d.size * 0.12,
+            -d.trailLen * 0.46,
+            d.size * 0.46,
+            0
+          );
+          ctx.closePath();
+          ctx.fillStyle = trailGrad;
+          ctx.fill();
+        }
+
+        // Irregular outer glow halo (skipped in Lite mode)
+        const r = d.size;
+        const h = r * d.stretch;
+        if (!liteMode && d.depth > 0.35) {
+          const glowR = r * (2.6 + d.depth * 1.1);
+          const glow = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, glowR);
+          glow.addColorStop(0, `rgba(255, 146, 44, ${(0.38 * d.heat).toFixed(3)})`);
+          glow.addColorStop(0.45, `rgba(255, 58, 14, ${(0.18 * d.heat).toFixed(3)})`);
+          glow.addColorStop(1, "rgba(217, 24, 12, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Irregular molten teardrop body
+        ctx.beginPath();
+        ctx.moveTo(d.tailSkew * r * 0.6, -h * 1.05);
+        ctx.bezierCurveTo(
+          r * d.blobRight * 0.95,
+          -h * 0.25,
+          r * d.blobRight * 1.15,
+          r * 0.95,
+          0,
+          r * 1.05
+        );
+        ctx.bezierCurveTo(
+          -r * d.blobLeft * 1.15,
+          r * 0.95,
+          -r * d.blobLeft * 0.95,
+          -h * 0.25,
+          d.tailSkew * r * 0.6,
+          -h * 1.05
+        );
+        ctx.closePath();
+
+        const bodyGrad = ctx.createRadialGradient(
+          -r * 0.12,
+          r * 0.28,
+          r * 0.08,
+          0,
+          0,
+          Math.max(r * 1.25, h)
+        );
+        bodyGrad.addColorStop(0, "#fff2c6");
+        bodyGrad.addColorStop(0.28, "#ffaa32");
+        bodyGrad.addColorStop(0.66, "#ff4510");
+        bodyGrad.addColorStop(1, "#a6110c");
+        ctx.fillStyle = bodyGrad;
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function tick(now) {
+        rafId = requestAnimationFrame(tick);
+
+        // Cap frame rate in Lite mode (~26fps) to save CPU/GPU/battery
+        const minInterval = liteMode ? 38 : 0;
+        if (lastFrameTime && now - lastFrameTime < minInterval) return;
+
+        const dt = lastFrameTime ? Math.min(0.05, (now - lastFrameTime) / 1000) : 0.016;
+        lastFrameTime = now;
+        const t = now * 0.001;
+
+        ctx.clearRect(0, 0, width, height);
+
+        // Draw falling molten lava drops
+        for (let i = 0; i < drops.length; i++) {
+          const d = drops[i];
+          const sway = Math.sin(t * d.wobbleFreq + d.phase) * d.wobbleAmp;
+          d.y += d.speedY * dt;
+          d.x += (d.driftX + sway * 0.32) * dt;
+
+          // Occasional tiny flying spark shed from bright foreground drops
+          if (!liteMode && d.depth > 0.65 && Math.random() < 0.0085) {
+            spawnSpark(d.x + rand(-2, 2), d.y - d.size * 0.5, d.depth);
+          }
+
+          if (d.y > height + 36 || d.x < -48 || d.x > width + 48) {
+            drops[i] = createDrop(false);
+            continue;
+          }
+
+          drawLavaDrop(d, t);
+        }
+
+        // Draw floating warm embers
+        for (let i = 0; i < embers.length; i++) {
+          const e = embers[i];
+          e.y += e.vy * dt;
+          e.x += (e.vx + Math.sin(t * 1.4 + e.phase) * 8) * dt;
+          const flicker = 0.62 + 0.38 * Math.sin(t * 5.2 + e.phase);
+
+          if (e.y < -16 || e.x < -20 || e.x > width + 20) {
+            embers[i] = createEmber(false);
+            continue;
+          }
+
+          ctx.globalAlpha = e.alpha * flicker;
+          ctx.fillStyle = e.size > 1.7 ? "#ff9e36" : "#ff5a1c";
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Draw short-lived sparks (full mode only)
+        if (!liteMode && sparks.length > 0) {
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            s.x += s.vx * dt;
+            s.y += s.vy * dt;
+            s.vy += 68 * dt;
+            s.life -= s.decay * dt;
+
+            if (s.life <= 0) {
+              sparks.splice(i, 1);
+              continue;
+            }
+
+            ctx.globalAlpha = Math.max(0, s.life * 0.92);
+            ctx.fillStyle = s.life > 0.55 ? "#ffeab0" : "#ff6f20";
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size * (0.45 + s.life * 0.6), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.globalAlpha = 1;
+      }
+
+      window.__onLavaModeChange = () => {
+        resizeCanvas();
+        populateParticles();
+      };
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          resizeCanvas();
+          populateParticles();
+        }, 120);
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          lastFrameTime = 0;
+        } else if (!rafId) {
+          rafId = requestAnimationFrame(tick);
+        }
+      });
+
+      applyLiteMode(liteMode, false);
+      rafId = requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
